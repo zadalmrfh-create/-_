@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>اختبار حفظ سورتي يونس وهود</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&amp;family=Noto+Kufi+Arabic:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Noto Kufi Arabic', sans-serif; margin: 0; }
+    .quran-text { font-family: 'Amiri', serif; font-size: 1.35rem; line-height: 2.2; }
+    .option-btn { transition: all 0.25s ease; }
+    .option-btn:hover:not(.disabled-opt) { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.15); }
+    .correct-answer { background: #059669 !important; color: #fff !important; border-color: #059669 !important; }
+    .wrong-answer { background: #dc2626 !important; color: #fff !important; border-color: #dc2626 !important; }
+    .fade-in { animation: fadeIn 0.4s ease; }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+    .progress-fill { transition: width 0.5s ease; }
+    .pulse-glow { animation: pulseGlow 2s infinite; }
+    @keyframes pulseGlow { 0%,100% { box-shadow: 0 0 0 0 rgba(16,185,129,0.3); } 50% { box-shadow: 0 0 0 12px rgba(16,185,129,0); } }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div id="app" class="h-full w-full overflow-auto" style="background: #0f1729;"><!-- Start Screen -->
+   <div id="startScreen" class="flex items-center justify-center min-h-full p-4">
+    <div class="text-center fade-in max-w-lg w-full">
+     <div class="mb-6">
+      <div class="w-24 h-24 mx-auto rounded-full flex items-center justify-center mb-4" style="background: linear-gradient(135deg, #10b981, #059669);"><span class="text-5xl">📖</span>
+      </div>
+      <h1 id="mainTitle" class="text-3xl font-bold mb-2" style="color: #e2e8f0;">اختبار حفظ سورتي يونس وهود</h1>
+      <p class="text-lg" style="color: #94a3b8;">من آيات السورتين</p>
+     </div>
+     <div class="rounded-2xl p-6 mb-6" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);">
+      <div class="flex justify-between mb-3" style="color: #cbd5e1;"><span>عدد الأسئلة</span><span class="font-bold" style="color: #10b981;">٣٠ سؤال</span>
+      </div>
+      <div class="flex justify-between mb-3" style="color: #cbd5e1;"><span>نوع الأسئلة</span><span class="font-bold" style="color: #10b981;">اختيار من متعدد</span>
+      </div>
+      <div class="flex justify-between" style="color: #cbd5e1;"><span>المطلوب</span><span class="font-bold" style="color: #10b981;">إكمال الآية</span>
+      </div>
+     </div><button onclick="startQuiz()" class="w-full py-4 rounded-xl text-xl font-bold text-white pulse-glow" style="background: linear-gradient(135deg, #10b981, #059669);"> ابدأ الاختبار </button>
+    </div>
+   </div><!-- Quiz Screen -->
+   <div id="quizScreen" class="hidden min-h-full p-4 flex flex-col">
+    <div class="max-w-2xl w-full mx-auto flex-1 flex flex-col"><!-- Header -->
+     <div class="flex items-center justify-between mb-4 pt-2"><span id="qNumber" class="text-sm font-bold px-3 py-1 rounded-full" style="background: rgba(16,185,129,0.15); color: #10b981;"></span>
+      <div class="flex items-center gap-2"><span id="scoreDisplay" class="text-sm font-bold" style="color: #10b981;">٠</span> <i data-lucide="star" style="width:18px;height:18px;color:#10b981;"></i>
+      </div>
+     </div><!-- Progress -->
+     <div class="w-full h-2 rounded-full mb-6" style="background: rgba(255,255,255,0.1);">
+      <div id="progressBar" class="h-full rounded-full progress-fill" style="background: linear-gradient(90deg, #10b981, #059669); width:0%;"></div>
+     </div><!-- Question -->
+     <div id="questionCard" class="rounded-2xl p-5 mb-5 fade-in" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);">
+      <p class="text-sm mb-3 font-bold" style="color: #10b981;">أكمل الآية التالية:</p>
+      <p id="questionText" class="quran-text" style="color: #e2e8f0;"></p>
+     </div><!-- Options -->
+     <div id="optionsContainer" class="space-y-3 flex-1"></div><!-- Next Button -->
+     <div class="mt-5 pb-4"><button id="nextBtn" onclick="nextQuestion()" class="hidden w-full py-3.5 rounded-xl font-bold text-white text-lg" style="background: linear-gradient(135deg, #10b981, #059669);"> السؤال التالي </button>
+     </div>
+    </div>
+   </div><!-- Result Screen -->
+   <div id="resultScreen" class="hidden flex items-center justify-center min-h-full p-4">
+    <div class="text-center max-w-lg w-full rounded-3xl p-8" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);">
+     <div id="resultEmoji" class="text-7xl mb-4"></div>
+     <h2 id="resultTitle" class="text-2xl font-bold mb-2" style="color: #e2e8f0;"></h2>
+     <p id="resultMsg" class="mb-6" style="color: #94a3b8;"></p>
+     <div class="rounded-2xl p-5 mb-6" style="background: rgba(16,185,129,0.08);">
+      <div class="text-5xl font-bold mb-1" style="color: #10b981;" id="resultScore"></div>
+      <p style="color: #94a3b8;">من ٣٠</p>
+      <div class="text-3xl font-bold mt-3" id="resultPercentage" style="color: #10b981;"></div>
+     </div>
+     <div class="flex gap-3 mb-4">
+      <div class="flex-1 rounded-xl p-3" style="background:rgba(5,150,105,0.12);">
+       <div id="correctCount" class="text-2xl font-bold" style="color:#10b981;"></div>
+       <div class="text-xs" style="color:#94a3b8;">
+        إجابة صحيحة
+       </div>
+      </div>
+      <div class="flex-1 rounded-xl p-3" style="background:rgba(220,38,38,0.12);">
+       <div id="wrongCount" class="text-2xl font-bold" style="color:#ef4444;"></div>
+       <div class="text-xs" style="color:#94a3b8;">
+        إجابة خاطئة
+       </div>
+      </div>
+     </div>
+     <div class="flex gap-3"><button onclick="startQuiz()" class="flex-1 py-3 rounded-xl font-bold text-white" style="background: linear-gradient(135deg, #10b981, #059669);">إعادة الاختبار</button> <button onclick="goHome()" class="flex-1 py-3 rounded-xl font-bold" style="background: rgba(255,255,255,0.08); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.12);">الرئيسية</button>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+// Verses of Surah Yunus (10) and Hud (11)
+const verses = [
+  {n:1, s:'يونس', t:"الر تِلْكَ آيَاتُ الْكِتَابِ الْحَكِيمِ"},
+  {n:2, s:'يونس', t:"أَكَانَ لِلنَّاسِ عَجَبًا أَن أَوْحَيْنَا إِلَىٰ رَجُلٍ مِّنْهُمْ أَنْ أَنذِرِ النَّاسَ"},
+  {n:3, s:'يونس', t:"قَالَ الْكَافِرُونَ هَٰذَا سَاحِرٌ كَذِيبٌ"},
+  {n:4, s:'يونس', t:"إِنَّ رَبَّكُمُ اللَّهُ الَّذِي خَلَقَ السَّمَاوَاتِ وَالْأَرْضَ فِي سِتَّةِ أَيَّامٍ"},
+  {n:5, s:'يونس', t:"يُدَبِّرُ الْأَمْرَ مِنَ السَّمَاءِ إِلَى الْأَرْضِ ثُمَّ يَعْرُجُ إِلَيْهِ"},
+  {n:6, s:'يونس', t:"ذَٰلِكَ عَالِمُ الْغَيْبِ وَالشَّهَادَةِ الْعَزِيزُ الرَّحِيمُ"},
+  {n:7, s:'يونس', t:"الَّذِي أَحْسَنَ كُلَّ شَيْءٍ خَلَقَهُ وَبَدَأَ خَلْقَ الْإِنسَانِ مِن طِينٍ"},
+  {n:8, s:'يونس', t:"ثُمَّ جَعَلَ نَسْلَهُ مِن سُلَالَةٍ مِّن مَّاءٍ مَّهِينٍ"},
+  {n:9, s:'يونس', t:"ثُمَّ سَوَّاهُ وَنَفَخَ فِيهِ مِن رُّوحِهِ وَجَعَلَ لَكُمُ السَّمْعَ"},
+  {n:10, s:'يونس', t:"وَجَعَلَ لَكُمُ الْأَبْصَارَ وَالْأَفْئِدَةَ قَلِيلًا مَّا تَشْكُرُونَ"},
+  {n:1, s:'هود', t:"الر كِتَابٌ أُحْكِمَتْ آيَاتُهُ ثُمَّ فُصِّلَتْ مِن لَّدُنْ حَكِيمٍ"},
+  {n:2, s:'هود', t:"أَلَّا تَعْبُدُوا إِلَّا اللَّهَ إِنَّنِي لَكُم مِّنْهُ نَذِيرٌ"},
+  {n:3, s:'هود', t:"وَأَن اسْتَغْفِرُوا رَبَّكُمْ ثُمَّ تُوبُوا إِلَيْهِ"},
+  {n:4, s:'هود', t:"يُمَتِّعْكُم مَّتَاعًا حَسَنًا إِلَىٰ أَجَلٍ مُّسَمًّى"},
+  {n:5, s:'هود', t:"وَيُؤْتِ كُلَّ ذِي فَضْلٍ فَضْلَهُ"},
+  {n:6, s:'هود', t:"وَإِن تَوَلَّوْا فَإِنِّي أَخَافُ عَلَيْكُمْ عَذَابَ يَوْمٍ كَبِيرٍ"},
+  {n:7, s:'هود', t:"إِلَى اللَّهِ مَرْجِعُكُمْ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ"},
+  {n:8, s:'هود', t:"أَلَا إِنَّهُمْ يَثْنُونَ صُدُورَهُمْ لِيَسْتَخْفُوا مِنْهُ"},
+  {n:9, s:'هود', t:"أَلَا حِينَ يَسْتَغْشُونَ ثِيَابَهُمْ يَعْلَمُ مَا يُسِرُّونَ"},
+  {n:10, s:'هود', t:"إِنَّهُ لَا يُحِبُّ الْمُسْتَكْبِرِينَ"},
+  {n:11, s:'هود', t:"وَإِذَا تُتْلَىٰ عَلَيْهِمْ آيَاتُنَا قَالُوا قَدْ سَمِعْنَا"},
+  {n:12, s:'هود', t:"لَوْ شِئْنَا لَقُلْنَا مِثْلَ هَٰذَا إِنْ هَٰذَا إِلَّا أَسَاطِيرُ"},
+  {n:13, s:'هود', t:"وَإِذْ قَالُوا اللَّهُمَّ إِن كَانَ هَٰذَا هُوَ الْحَقَّ"},
+  {n:14, s:'هود', t:"فَأَمْطِرْ عَلَيْنَا حِجَارَةً مِّنَ السَّمَاءِ"},
+  {n:15, s:'هود', t:"أَوِ ائْتِنَا بِعَذَابٍ أَلِيمٍ"},
+  {n:16, s:'هود', t:"وَمَا كَانَ اللَّهُ لِيُعَذِّبَهُمْ وَأَنتَ فِيهِمْ"},
+  {n:17, s:'هود', t:"وَمَا كَانَ اللَّهُ مُعَذِّبَهُمْ وَهُمْ يَسْتَغْفِرُونَ"},
+  {n:18, s:'هود', t:"وَمَا لَهُمْ أَلَّا يُعَذِّبَهُمُ اللَّهُ وَهُمْ يَصِدُّونَ"},
+  {n:19, s:'هود', t:"عَن الْمَسْجِدِ الْحَرَامِ وَمَا كَانُوا أَوْلِيَاءَهُ"},
+  {n:20, s:'هود', t:"إِنْ أَوْلِيَاؤُهُ إِلَّا الْمُتَّقُونَ وَلَٰكِنَّ أَكْثَرَهُمْ لَا يَعْلَمُونَ"}
+];
+
+const TOTAL_QUESTIONS = 30;
+let currentQ = 0, score = 0, answered = false;
+let questions = [];
+
+function toArabicNum(n) {
+  return n.toString().replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function generateQuestions() {
+  questions = [];
+  const selected = shuffle(verses).slice(0, Math.min(TOTAL_QUESTIONS, verses.length));
+
+  while (questions.length < TOTAL_QUESTIONS) {
+    selected.forEach(verse => {
+      if (questions.length >= TOTAL_QUESTIONS) return;
+      
+      const words = verse.t.split(' ');
+      const splitPoint = Math.max(2, Math.floor(words.length * 0.4));
+      const shown = words.slice(0, splitPoint).join(' ');
+      const hidden = words.slice(splitPoint).join(' ');
+
+      const others = shuffle(verses.filter(v => v.n !== verse.n || v.s !== verse.s)).slice(0, 3);
+      const wrongOptions = others.map(v => {
+        const w = v.t.split(' ');
+        const sp = Math.max(2, Math.floor(w.length * 0.4));
+        return w.slice(sp).join(' ');
+      });
+
+      const options = shuffle([
+        { text: hidden, correct: true },
+        ...wrongOptions.map(t => ({ text: t, correct: false }))
+      ]);
+
+      questions.push({ verseNum: verse.n, surah: verse.s, shown, options });
+    });
+  }
+}
+
+function startQuiz() {
+  score = 0; currentQ = 0; answered = false;
+  generateQuestions();
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('resultScreen').classList.add('hidden');
+  document.getElementById('quizScreen').classList.remove('hidden');
+  showQuestion();
+  lucide.createIcons();
+}
+
+function showQuestion() {
+  answered = false;
+  const q = questions[currentQ];
+  document.getElementById('qNumber').textContent = `سؤال ${toArabicNum(currentQ + 1)} من ${toArabicNum(TOTAL_QUESTIONS)}`;
+  document.getElementById('scoreDisplay').textContent = toArabicNum(score);
+  document.getElementById('progressBar').style.width = `${(currentQ / TOTAL_QUESTIONS) * 100}%`;
+  document.getElementById('questionText').innerHTML = `﴿ ${q.shown} <span style="color:#10b981; font-weight:bold;">...؟</span> ﴾ <span class="text-sm" style="color:#64748b;">(سورة ${q.surah} - الآية ${toArabicNum(q.verseNum)})</span>`;
+  document.getElementById('nextBtn').classList.add('hidden');
+
+  const container = document.getElementById('optionsContainer');
+  container.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn w-full text-right p-4 rounded-xl quran-text fade-in';
+    btn.style.cssText = 'background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.12); color:#cbd5e1; cursor:pointer; animation-delay:' + (i * 0.08) + 's;';
+    btn.textContent = opt.text;
+    btn.onclick = () => selectAnswer(btn, opt.correct);
+    container.appendChild(btn);
+  });
+}
+
+function selectAnswer(btn, isCorrect) {
+  if (answered) return;
+  answered = true;
+
+  document.querySelectorAll('.option-btn').forEach(b => {
+    b.classList.add('disabled-opt');
+    b.style.cursor = 'default';
+  });
+
+  if (isCorrect) {
+    btn.classList.add('correct-answer');
+    score++;
+    document.getElementById('scoreDisplay').textContent = toArabicNum(score);
+  } else {
+    btn.classList.add('wrong-answer');
+    const correct = questions[currentQ].options.findIndex(o => o.correct);
+    document.querySelectorAll('.option-btn')[correct].classList.add('correct-answer');
+  }
+
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.classList.remove('hidden');
+  nextBtn.textContent = currentQ < TOTAL_QUESTIONS - 1 ? 'السؤال التالي' : 'عرض النتيجة';
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= TOTAL_QUESTIONS) {
+    showResult();
+  } else {
+    const card = document.getElementById('questionCard');
+    card.classList.remove('fade-in');
+    void card.offsetWidth;
+    card.classList.add('fade-in');
+    showQuestion();
+  }
+}
+
+function showResult() {
+  document.getElementById('quizScreen').classList.add('hidden');
+  document.getElementById('resultScreen').classList.remove('hidden');
+
+  const pct = (score / TOTAL_QUESTIONS) * 100;
+  let emoji, title, msg;
+  if (pct >= 90) { emoji = '🌟'; title = 'ما شاء الله! ممتاز'; msg = 'حفظك متين جدًا، بارك الله فيك'; }
+  else if (pct >= 70) { emoji = '👏'; title = 'أحسنت! جيد جدًا'; msg = 'مستواك رائع، واصل المراجعة'; }
+  else if (pct >= 50) { emoji = '💪'; title = 'جيد، واصل الحفظ'; msg = 'تحتاج لمزيد من المراجعة'; }
+  else { emoji = '📖'; title = 'لا تيأس!'; msg = 'راجع الآيات وأعد المحاولة'; }
+
+  document.getElementById('resultEmoji').textContent = emoji;
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultMsg').textContent = msg;
+  document.getElementById('resultScore').textContent = toArabicNum(score);
+  document.getElementById('resultPercentage').textContent = toArabicNum(Math.round(pct)) + '%';
+  document.getElementById('correctCount').textContent = toArabicNum(score);
+  document.getElementById('wrongCount').textContent = toArabicNum(TOTAL_QUESTIONS - score);
+}
+
+function goHome() {
+  document.getElementById('resultScreen').classList.add('hidden');
+  document.getElementById('quizScreen').classList.add('hidden');
+  document.getElementById('startScreen').classList.remove('hidden');
+}
+
+// Element SDK
+const defaultConfig = {
+  quiz_title: 'اختبار حفظ سورتي يونس وهود',
+  background_color: '#0f1729',
+  surface_color: 'rgba(255,255,255,0.05)',
+  text_color: '#e2e8f0',
+  primary_action_color: '#10b981',
+  secondary_action_color: '#94a3b8',
+  font_family: 'Noto Kufi Arabic',
+  font_size: 16
+};
+
+function applyConfig(config) {
+  const title = config.quiz_title || defaultConfig.quiz_title;
+  const bg = config.background_color || defaultConfig.background_color;
+  const txt = config.text_color || defaultConfig.text_color;
+
+  document.getElementById('app').style.background = bg;
+  document.getElementById('mainTitle').textContent = title;
+  document.getElementById('mainTitle').style.color = txt;
+}
+
+if (window.elementSdk) {
+  window.elementSdk.init({
+    defaultConfig,
+    onConfigChange: async (config) => applyConfig(config),
+    mapToCapabilities: (config) => ({
+      recolorables: [
+        { get: () => config.background_color || defaultConfig.background_color, set: v => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); } }
+      ],
+      borderables: [],
+      fontEditable: undefined,
+      fontSizeable: undefined
+    }),
+    mapToEditPanelValues: (config) => new Map([
+      ['quiz_title', config.quiz_title || defaultConfig.quiz_title]
+    ])
+  });
+}
+
+lucide.createIcons();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9e51e752026e981d',t:'MTc3NDk4Njg0Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
